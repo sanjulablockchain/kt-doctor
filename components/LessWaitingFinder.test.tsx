@@ -3,12 +3,15 @@ import { screen, within, act } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl } from "@/lib/test-utils";
 import { locations } from "@/data/locations";
-import { clinicWaitLevels } from "@/data/clinicWaitTimes";
+import { busynessFor } from "@/data/clinicCapacity";
 import { BOOKING_URL } from "@/lib/constants";
 import { LessWaitingFinder } from "./LessWaitingFinder";
 
 // Wednesday 10AM in Los Angeles, when every clinic with readable hours is open.
 const WED_10AM_LA = new Date("2026-11-04T18:00:00Z");
+
+const beverlyHills = locations.find((l) => l.id === "beverly-hills")!;
+const BEVERLY_HILLS = { latitude: beverlyHills.lat!, longitude: beverlyHills.lng! };
 
 function physicalClinics() {
   return locations.filter((l) => typeof l.lat === "number");
@@ -26,7 +29,7 @@ describe("LessWaitingFinder", () => {
   it("lists every physical clinic with a Book here link to its own Healow page", () => {
     renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
 
-    const list = screen.getByRole("list", { name: /clinics/i });
+    const list = screen.getByRole("list", { name: /less busy first/i });
     const items = within(list).getAllByRole("listitem");
     expect(items).toHaveLength(physicalClinics().length);
 
@@ -47,19 +50,71 @@ describe("LessWaitingFinder", () => {
     );
   });
 
-  it("puts the shortest waits at the top of the list without labelling them", () => {
+  it("puts the less busy clinics at the top and highlights only those", () => {
     renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
 
-    const items = within(screen.getByRole("list", { name: /clinics/i })).getAllByRole("listitem");
-    const names = items.map((item) => within(item).getByRole("heading").textContent);
-    const levelOf = (name: string | null) =>
-      clinicWaitLevels[physicalClinics().find((l) => l.name === name)!.id];
-    expect(levelOf(names[0])).toBe("short");
-    expect(levelOf(names[names.length - 1])).toBe("long");
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    const levels = items.map((item) => {
+      const name = within(item).getByRole("heading").textContent;
+      return busynessFor(physicalClinics().find((l) => l.name === name)!.id);
+    });
+    const order = { less: 0, typical: 1, more: 2, unknown: 3 } as const;
+    expect(levels.map((l) => order[l])).toEqual([...levels.map((l) => order[l])].sort((x, y) => x - y));
+    expect(levels[0]).toBe("less");
 
-    // The wait and open/closed badges were dropped: parents only see the order.
-    expect(screen.queryByText(/short wait|moderate wait|busier/i)).not.toBeInTheDocument();
+    const lessBusyCount = levels.filter((l) => l === "less").length;
+    expect(screen.getAllByText(/^less busy$/i)).toHaveLength(lessBusyCount);
+    items.forEach((item, i) => {
+      const badged = within(item).queryByText(/^less busy$/i) !== null;
+      expect(badged).toBe(levels[i] === "less");
+    });
+
+    // Open/closed badges stay dropped.
     expect(screen.queryByText(/open now|closed now/i)).not.toBeInTheDocument();
+  });
+
+  it("filters the list down to the less busy clinics and back", async () => {
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    const lessBusyIds = physicalClinics().filter((l) => busynessFor(l.id) === "less");
+    const all = screen.getByRole("button", { name: /all clinics/i });
+    const lessBusy = screen.getByRole("button", { name: /less busy \(/i });
+    expect(all).toHaveAttribute("aria-pressed", "true");
+    expect(all).toHaveTextContent(`(${physicalClinics().length})`);
+    expect(lessBusy).toHaveTextContent(`(${lessBusyIds.length})`);
+
+    await user.click(lessBusy);
+    expect(lessBusy).toHaveAttribute("aria-pressed", "true");
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    expect(items).toHaveLength(lessBusyIds.length);
+    for (const item of items) expect(within(item).getByText(/^less busy$/i)).toBeInTheDocument();
+
+    await user.click(all);
+    expect(
+      within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem")
+    ).toHaveLength(physicalClinics().length);
+  });
+
+  it("offers to show all clinics when no less busy clinic matches the search", async () => {
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    // Mission Hills is one of the busiest clinics in the October report.
+    await user.type(screen.getByRole("searchbox", { name: /city, zip/i }), "Mission Hills");
+    await user.click(screen.getByRole("button", { name: /less busy \(/i }));
+
+    const empty = screen.getByRole("status", { name: /none of the less busy clinics/i });
+    await user.click(within(empty).getByRole("button", { name: /show all clinics/i }));
+
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    expect(items).toHaveLength(1);
+    expect(items[0]).toHaveTextContent(/mission hills/i);
+  });
+
+  it("says which month the busyness comes from", () => {
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    expect(screen.getByText(/october 2026/i)).toBeInTheDocument();
   });
 
   it("offers a Call link with each clinic's own number beside Book here", () => {
@@ -77,7 +132,7 @@ describe("LessWaitingFinder", () => {
 
     await user.type(screen.getByRole("searchbox", { name: /city, zip/i }), "91301");
 
-    const items = within(screen.getByRole("list", { name: /clinics/i })).getAllByRole("listitem");
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent(/agoura hills/i);
   });
@@ -127,11 +182,11 @@ describe("LessWaitingFinder", () => {
     expect(onBack).toHaveBeenCalled();
   });
 
-  it("sorts by distance within a wait level after the visitor shares their location", async () => {
-    // Stand in Agoura Hills: among the "short" clinics it must come first.
+  it("sorts by distance within a busyness tier after the visitor shares their location", async () => {
+    // Stand in Beverly Hills, one of the less busy clinics: it must come first.
     const getCurrentPosition = vi.fn((success: PositionCallback) =>
       success({
-        coords: { latitude: 34.1361, longitude: -118.7615 },
+        coords: BEVERLY_HILLS,
       } as GeolocationPosition)
     );
     Object.defineProperty(navigator, "geolocation", {
@@ -146,8 +201,8 @@ describe("LessWaitingFinder", () => {
       await user.click(screen.getByRole("button", { name: /use my location/i }));
     });
 
-    const items = within(screen.getByRole("list", { name: /clinics/i })).getAllByRole("listitem");
-    expect(items[0]).toHaveTextContent(/agoura hills/i);
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    expect(items[0]).toHaveTextContent(/beverly hills/i);
     expect(items[0]).toHaveTextContent(/0 mi away/i);
   });
 
@@ -178,5 +233,7 @@ describe("LessWaitingFinder", () => {
     expect(screen.getByRole("searchbox", { name: /ciudad, código postal/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /usar mi ubicación/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /reservar en línea en cualquier clínica/i })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /menos ocupadas \(/i })).toBeInTheDocument();
+    expect(screen.getByText(/octubre de 2026/i)).toBeInTheDocument();
   });
 });

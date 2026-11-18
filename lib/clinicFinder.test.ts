@@ -54,39 +54,44 @@ describe("matchesQuery", () => {
 });
 
 describe("rankClinics", () => {
-  const short = clinic({ id: "short", name: "Short" });
-  const long = clinic({ id: "long", name: "Long" });
-  const moderate = clinic({ id: "moderate", name: "Moderate" });
-  const unknown = clinic({ id: "unknown-wait", name: "Unknown" });
+  // Capacity 100 each, so `seen` reads as the percentage of capacity used.
+  const used = (seen: number) => ({ capacity: 100, appointments: seen, seen });
+  const quiet = clinic({ id: "quiet", name: "Quiet" });
+  const quieter = clinic({ id: "quieter", name: "Quieter" });
+  const steady = clinic({ id: "steady", name: "Steady" });
+  const busy = clinic({ id: "busy", name: "Busy" });
+  const noFigures = clinic({ id: "no-figures", name: "No figures" });
   const telehealth = clinic({ id: "telehealth", name: "Telehealth", lat: undefined, lng: undefined });
-  const waits = { short: "short", long: "long", moderate: "moderate" } as const;
+  const capacity = { quiet: used(45), quieter: used(30), steady: used(58), busy: used(80) };
 
-  it("lists shorter waits first", () => {
+  it("lists less busy clinics first, the emptiest schedule first, unknown last", () => {
     const ranked = rankClinics({
-      clinics: [long, unknown, moderate, short],
-      waitLevels: waits,
+      clinics: [busy, noFigures, steady, quiet, quieter],
+      capacity,
       query: "",
       now: WED_10AM_LA,
     });
-    expect(ranked.map((r) => r.location.id)).toEqual(["short", "moderate", "long", "unknown-wait"]);
+    expect(ranked.map((r) => r.location.id)).toEqual(["quieter", "quiet", "steady", "busy", "no-figures"]);
+    expect(ranked.map((r) => r.busyness)).toEqual(["less", "less", "typical", "more", "unknown"]);
   });
 
   it("leaves out clinics with no coordinates, which are not places to visit", () => {
-    const ranked = rankClinics({ clinics: [telehealth, short], waitLevels: waits, query: "", now: WED_10AM_LA });
-    expect(ranked.map((r) => r.location.id)).toEqual(["short"]);
+    const ranked = rankClinics({ clinics: [telehealth, quiet], capacity, query: "", now: WED_10AM_LA });
+    expect(ranked.map((r) => r.location.id)).toEqual(["quiet"]);
   });
 
   it("filters by the query", () => {
-    const ranked = rankClinics({ clinics: [long, short], waitLevels: waits, query: "lon", now: WED_10AM_LA });
-    expect(ranked.map((r) => r.location.id)).toEqual(["long"]);
+    const ranked = rankClinics({ clinics: [busy, quiet], capacity, query: "bus", now: WED_10AM_LA });
+    expect(ranked.map((r) => r.location.id)).toEqual(["busy"]);
   });
 
-  it("breaks wait ties by distance when the visitor's position is known", () => {
+  it("orders by distance within a tier when the visitor's position is known", () => {
     const near = clinic({ id: "near", lat: 34.1, lng: -118.3 });
     const far = clinic({ id: "far", lat: 34.5, lng: -118.9 });
     const ranked = rankClinics({
+      // The far clinic is emptier, but both are less busy, so nearer wins.
+      capacity: { near: used(45), far: used(20) },
       clinics: [far, near],
-      waitLevels: { near: "short", far: "short" },
       query: "",
       now: WED_10AM_LA,
       origin: { lat: 34.1, lng: -118.3 },
@@ -96,10 +101,23 @@ describe("rankClinics", () => {
     expect(ranked[1].distanceMiles).toBeGreaterThan(30);
   });
 
-  it("breaks wait ties by name when there is no position", () => {
+  it("never lets distance lift a busier clinic above a less busy one", () => {
+    const near = clinic({ id: "near", lat: 34.1, lng: -118.3 });
+    const far = clinic({ id: "far", lat: 34.5, lng: -118.9 });
+    const ranked = rankClinics({
+      capacity: { near: used(80), far: used(30) },
+      clinics: [near, far],
+      query: "",
+      now: WED_10AM_LA,
+      origin: { lat: 34.1, lng: -118.3 },
+    });
+    expect(ranked.map((r) => r.location.id)).toEqual(["far", "near"]);
+  });
+
+  it("breaks exact ties by name", () => {
     const b = clinic({ id: "b", name: "Burbank" });
     const a = clinic({ id: "a", name: "Arcadia" });
-    const ranked = rankClinics({ clinics: [b, a], waitLevels: { a: "short", b: "short" }, query: "", now: WED_10AM_LA });
+    const ranked = rankClinics({ clinics: [b, a], capacity: { a: used(40), b: used(40) }, query: "", now: WED_10AM_LA });
     expect(ranked.map((r) => r.location.id)).toEqual(["a", "b"]);
   });
 
@@ -109,19 +127,19 @@ describe("rankClinics", () => {
       hours: { officeHours: "Saturday, 8AM-4PM", telehealthHours: "" },
     });
     const ranked = rankClinics({
-      clinics: [short, saturdayOnly],
-      waitLevels: { short: "short", sat: "short" },
+      clinics: [quiet, saturdayOnly],
+      capacity: { ...capacity, sat: used(40) },
       query: "",
       now: WED_10AM_LA,
     });
     const byId = Object.fromEntries(ranked.map((r) => [r.location.id, r.openNow]));
-    expect(byId.short).toBe(true);
+    expect(byId.quiet).toBe(true);
     expect(byId.sat).toBe(false);
   });
 
-  it("carries the wait level through, defaulting to unknown", () => {
-    const ranked = rankClinics({ clinics: [unknown, short], waitLevels: waits, query: "", now: WED_10AM_LA });
-    expect(ranked.find((r) => r.location.id === "short")?.waitLevel).toBe("short");
-    expect(ranked.find((r) => r.location.id === "unknown-wait")?.waitLevel).toBe("unknown");
+  it("carries the share of capacity used through, absent with no figures", () => {
+    const ranked = rankClinics({ clinics: [noFigures, quiet], capacity, query: "", now: WED_10AM_LA });
+    expect(ranked.find((r) => r.location.id === "quiet")?.utilization).toBeCloseTo(0.45);
+    expect(ranked.find((r) => r.location.id === "no-figures")?.utilization).toBeUndefined();
   });
 });

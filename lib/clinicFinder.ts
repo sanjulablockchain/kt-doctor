@@ -1,19 +1,26 @@
 import type { Location } from "./types";
-import type { WaitLevel } from "@/data/clinicWaitTimes";
+import {
+  busynessOf,
+  utilizationOf,
+  type Busyness,
+  type CapacityFigures,
+} from "@/data/clinicCapacity";
 import { isOpenAt } from "./clinicHours";
 
 export type LatLng = { lat: number; lng: number };
 
 export type RankedClinic = {
   location: Location;
-  waitLevel: WaitLevel;
+  busyness: Busyness;
+  /** Share of capacity used last report month; undefined with no figures. */
+  utilization?: number;
   /** null when the clinic's hours could not be read. */
   openNow: boolean | null;
   /** Present only when the visitor's position is known. */
   distanceMiles?: number;
 };
 
-const WAIT_ORDER: Record<WaitLevel, number> = { short: 0, moderate: 1, long: 2, unknown: 3 };
+const BUSYNESS_ORDER: Record<Busyness, number> = { less: 0, typical: 1, more: 2, unknown: 3 };
 
 const EARTH_RADIUS_MILES = 3958.8;
 
@@ -43,7 +50,7 @@ export function matchesQuery(location: Location, query: string): boolean {
 
 type RankInput = {
   clinics: Location[];
-  waitLevels: Record<string, WaitLevel>;
+  capacity: Record<string, CapacityFigures>;
   query: string;
   now: Date;
   origin?: LatLng;
@@ -54,26 +61,35 @@ function hasCoordinates(location: Location): location is Location & LatLng {
 }
 
 /**
- * The clinics a visitor could walk into, filtered by their search and ordered
- * shortest wait first. Ties go to the nearest clinic when we know where the
- * visitor is, otherwise to the alphabet so the order is stable.
+ * The clinics a visitor could walk into, filtered by their search, least busy
+ * first. Within a busyness tier the
+ * nearest clinic wins when we know where the visitor is; otherwise the one
+ * with the most room in its schedule does, then the alphabet.
  */
-export function rankClinics({ clinics, waitLevels, query, now, origin }: RankInput): RankedClinic[] {
+export function rankClinics({ clinics, capacity, query, now, origin }: RankInput): RankedClinic[] {
   return clinics
     .filter(hasCoordinates)
     .filter((location) => matchesQuery(location, query))
-    .map<RankedClinic>((location) => ({
-      location,
-      waitLevel: waitLevels[location.id] ?? "unknown",
-      openNow: isOpenAt(location.hours.officeHours, now),
-      ...(origin ? { distanceMiles: distanceMiles(origin, location) } : {}),
-    }))
+    .map<RankedClinic>((location) => {
+      const utilization = utilizationOf(capacity[location.id]);
+      return {
+        location,
+        busyness: busynessOf(utilization),
+        ...(utilization !== undefined ? { utilization } : {}),
+        openNow: isOpenAt(location.hours.officeHours, now),
+        ...(origin ? { distanceMiles: distanceMiles(origin, location) } : {}),
+      };
+    })
     .sort((a, b) => {
-      const byWait = WAIT_ORDER[a.waitLevel] - WAIT_ORDER[b.waitLevel];
-      if (byWait !== 0) return byWait;
+      const byTier = BUSYNESS_ORDER[a.busyness] - BUSYNESS_ORDER[b.busyness];
+      if (byTier !== 0) return byTier;
       if (a.distanceMiles !== undefined && b.distanceMiles !== undefined) {
         const byDistance = a.distanceMiles - b.distanceMiles;
         if (byDistance !== 0) return byDistance;
+      }
+      if (a.utilization !== undefined && b.utilization !== undefined) {
+        const byLoad = a.utilization - b.utilization;
+        if (byLoad !== 0) return byLoad;
       }
       return a.location.name.localeCompare(b.location.name);
     });
