@@ -5,7 +5,9 @@ import {
   type Busyness,
   type CapacityFigures,
 } from "@/data/clinicCapacity";
-import { isOpenAt } from "./clinicHours";
+import { isOpenAt, isOpenOnDay } from "./clinicHours";
+
+const SATURDAY = 6;
 
 export type LatLng = { lat: number; lng: number };
 
@@ -16,9 +18,25 @@ export type RankedClinic = {
   utilization?: number;
   /** null when the clinic's hours could not be read. */
   openNow: boolean | null;
+  /** The office keeps Saturday hours. */
+  openSaturday: boolean;
   /** Present only when the visitor's position is known. */
   distanceMiles?: number;
 };
+
+export const CLINIC_FILTERS = ["lessBusy", "openNow", "openSaturday"] as const;
+export type ClinicFilter = (typeof CLINIC_FILTERS)[number];
+
+/**
+ * True when the clinic passes every active filter (no filters passes all).
+ * Unreadable hours never count as open, so "Open now" stays a promise.
+ */
+export function matchesFilters(clinic: RankedClinic, filters: ReadonlySet<ClinicFilter>): boolean {
+  if (filters.has("lessBusy") && clinic.busyness !== "less") return false;
+  if (filters.has("openNow") && clinic.openNow !== true) return false;
+  if (filters.has("openSaturday") && !clinic.openSaturday) return false;
+  return true;
+}
 
 const BUSYNESS_ORDER: Record<Busyness, number> = { less: 0, typical: 1, more: 2, unknown: 3 };
 
@@ -77,6 +95,7 @@ export function rankClinics({ clinics, capacity, query, now, origin }: RankInput
         busyness: busynessOf(utilization),
         ...(utilization !== undefined ? { utilization } : {}),
         openNow: isOpenAt(location.hours.officeHours, now),
+        openSaturday: isOpenOnDay(location.hours.officeHours, SATURDAY),
         ...(origin ? { distanceMiles: distanceMiles(origin, location) } : {}),
       };
     })

@@ -69,8 +69,8 @@ describe("LessWaitingFinder", () => {
       expect(badged).toBe(levels[i] === "less");
     });
 
-    // Open/closed badges stay dropped.
-    expect(screen.queryByText(/open now|closed now/i)).not.toBeInTheDocument();
+    // Open/closed badges stay off the cards ("Open now" is only a filter).
+    for (const item of items) expect(item).not.toHaveTextContent(/open now|closed now/i);
   });
 
   it("filters the list down to the less busy clinics and back", async () => {
@@ -78,7 +78,7 @@ describe("LessWaitingFinder", () => {
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
     const lessBusyIds = physicalClinics().filter((l) => busynessFor(l.id) === "less");
-    const all = screen.getByRole("button", { name: /all clinics/i });
+    const all = screen.getByRole("button", { name: /^all \(/i });
     const lessBusy = screen.getByRole("button", { name: /less busy \(/i });
     expect(all).toHaveAttribute("aria-pressed", "true");
     expect(all).toHaveTextContent(`(${physicalClinics().length})`);
@@ -96,25 +96,85 @@ describe("LessWaitingFinder", () => {
     ).toHaveLength(physicalClinics().length);
   });
 
-  it("offers to show all clinics when no less busy clinic matches the search", async () => {
+  it("offers to clear the filters when nothing matches them", async () => {
     renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
     const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
 
-    // Mission Hills is one of the busiest clinics in the October report.
-    await user.type(screen.getByRole("searchbox", { name: /city, zip/i }), "Mission Hills");
+    // Pick Less busy first, then search for Mission Hills, one of the busiest
+    // clinics in the report, so the filtered list comes up empty.
     await user.click(screen.getByRole("button", { name: /less busy \(/i }));
+    await user.type(screen.getByRole("searchbox", { name: /city, zip/i }), "Mission Hills");
 
-    const empty = screen.getByRole("status", { name: /none of the less busy clinics/i });
+    const empty = screen.getByRole("status", { name: /no clinic matches those filters/i });
     await user.click(within(empty).getByRole("button", { name: /show all clinics/i }));
 
     const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
     expect(items).toHaveLength(1);
     expect(items[0]).toHaveTextContent(/mission hills/i);
+    expect(screen.getByRole("button", { name: /^all \(/i })).toHaveAttribute("aria-pressed", "true");
   });
 
-  it("says which month the busyness comes from", () => {
+  it("filters to clinics with Saturday hours and tags them on the card", async () => {
     renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
-    expect(screen.getByText(/october 2026/i)).toBeInTheDocument();
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    const saturday = physicalClinics().filter((l) => /saturday/i.test(l.hours.officeHours));
+    expect(saturday.length).toBeGreaterThan(0);
+    expect(screen.getAllByText(/^open saturdays$/i)).toHaveLength(saturday.length);
+
+    await user.click(screen.getByRole("button", { name: /open saturday \(/i }));
+
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    expect(items.map((item) => within(item).getByRole("heading").textContent).sort()).toEqual(
+      saturday.map((l) => l.name).sort()
+    );
+  });
+
+  it("combines filters, and counts each chip against the ones already on", async () => {
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+
+    const both = physicalClinics().filter(
+      (l) => busynessFor(l.id) === "less" && /saturday/i.test(l.hours.officeHours)
+    );
+
+    await user.click(screen.getByRole("button", { name: /less busy \(/i }));
+    const saturdayChip = screen.getByRole("button", { name: /open saturday \(/i });
+    expect(saturdayChip).toHaveTextContent(`(${both.length})`);
+
+    await user.click(saturdayChip);
+    const items = within(screen.getByRole("list", { name: /less busy first/i })).getAllByRole("listitem");
+    expect(items).toHaveLength(both.length);
+
+    // All clears every chip at once.
+    await user.click(screen.getByRole("button", { name: /^all \(/i }));
+    expect(screen.getByRole("button", { name: /less busy \(/i })).toHaveAttribute("aria-pressed", "false");
+    expect(saturdayChip).toHaveAttribute("aria-pressed", "false");
+  });
+
+  it("keeps only open clinics under Open now, and greys the chip out when none are", async () => {
+    // Wednesday 10AM: every clinic with readable hours is open.
+    const { unmount } = renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
+    const openNow = screen.getByRole("button", { name: /open now \(/i });
+    expect(openNow).toHaveTextContent(`(${physicalClinics().length})`);
+    await user.click(openNow);
+    expect(openNow).toHaveAttribute("aria-pressed", "true");
+    unmount();
+
+    // Sunday 10AM: no office is open.
+    vi.setSystemTime(new Date("2026-11-08T18:00:00Z"));
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    const closedChip = screen.getByRole("button", { name: /open now \(/i });
+    expect(closedChip).toHaveTextContent("(0)");
+    expect(closedChip).toBeDisabled();
+  });
+
+  it("explains less busy without naming a report month", () => {
+    renderWithIntl(<LessWaitingFinder onBack={() => {}} onChoose={() => {}} />);
+    expect(screen.getByText(/less busy means more open appointment time/i)).toBeInTheDocument();
+    expect(screen.queryByText(/october/i)).not.toBeInTheDocument();
+    expect(screen.queryByText(/\b2026\b/)).not.toBeInTheDocument();
   });
 
   it("offers a Call link with each clinic's own number beside Book here", () => {
@@ -234,6 +294,6 @@ describe("LessWaitingFinder", () => {
     expect(screen.getByRole("button", { name: /usar mi ubicación/i })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /reservar en línea en cualquier clínica/i })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /menos ocupadas \(/i })).toBeInTheDocument();
-    expect(screen.getByText(/octubre de 2026/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /abiertas el sábado \(/i })).toBeInTheDocument();
   });
 });

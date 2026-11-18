@@ -85,6 +85,11 @@ export function losAngelesClock(instant: Date): { day: number; minutes: number }
   };
 }
 
+/** Whether the office opens at all on a weekday (0 = Sunday ... 6 = Saturday). */
+export function isOpenOnDay(officeHours: string, day: number): boolean {
+  return parseOfficeHours(officeHours).some((range) => range.days.includes(day));
+}
+
 /** True/false when the hours are readable, null when they are not. */
 export function isOpenAt(officeHours: string, instant: Date): boolean | null {
   const ranges = parseOfficeHours(officeHours);

@@ -1,6 +1,13 @@
 import { describe, it, expect } from "vitest";
 import type { Location } from "./types";
-import { distanceMiles, matchesQuery, rankClinics } from "./clinicFinder";
+import {
+  distanceMiles,
+  matchesFilters,
+  matchesQuery,
+  rankClinics,
+  type ClinicFilter,
+  type RankedClinic,
+} from "./clinicFinder";
 
 const WED_10AM_LA = new Date("2026-11-04T18:00:00Z");
 
@@ -137,9 +144,57 @@ describe("rankClinics", () => {
     expect(byId.sat).toBe(false);
   });
 
+  it("notes which clinics keep Saturday hours", () => {
+    const saturday = clinic({
+      id: "sat",
+      hours: { officeHours: "Monday-Friday, 9AM-6PM; Saturday, 8AM-4PM", telehealthHours: "" },
+    });
+    const ranked = rankClinics({ clinics: [quiet, saturday], capacity, query: "", now: WED_10AM_LA });
+    const byId = Object.fromEntries(ranked.map((r) => [r.location.id, r.openSaturday]));
+    expect(byId).toEqual({ quiet: false, sat: true });
+  });
+
   it("carries the share of capacity used through, absent with no figures", () => {
     const ranked = rankClinics({ clinics: [noFigures, quiet], capacity, query: "", now: WED_10AM_LA });
     expect(ranked.find((r) => r.location.id === "quiet")?.utilization).toBeCloseTo(0.45);
     expect(ranked.find((r) => r.location.id === "no-figures")?.utilization).toBeUndefined();
+  });
+});
+
+describe("matchesFilters", () => {
+  const ranked = (overrides: Partial<RankedClinic>): RankedClinic => ({
+    location: clinic({ id: "x" }),
+    busyness: "typical",
+    openNow: true,
+    openSaturday: false,
+    ...overrides,
+  });
+  const only = (...filters: ClinicFilter[]) => new Set(filters);
+
+  it("passes everything with no filters on", () => {
+    expect(matchesFilters(ranked({ busyness: "more", openNow: false }), only())).toBe(true);
+  });
+
+  it("keeps only less busy clinics under Less busy", () => {
+    expect(matchesFilters(ranked({ busyness: "less" }), only("lessBusy"))).toBe(true);
+    expect(matchesFilters(ranked({ busyness: "typical" }), only("lessBusy"))).toBe(false);
+  });
+
+  it("treats unreadable hours as not open under Open now", () => {
+    expect(matchesFilters(ranked({ openNow: true }), only("openNow"))).toBe(true);
+    expect(matchesFilters(ranked({ openNow: false }), only("openNow"))).toBe(false);
+    expect(matchesFilters(ranked({ openNow: null }), only("openNow"))).toBe(false);
+  });
+
+  it("keeps only Saturday clinics under Open Saturday", () => {
+    expect(matchesFilters(ranked({ openSaturday: true }), only("openSaturday"))).toBe(true);
+    expect(matchesFilters(ranked({ openSaturday: false }), only("openSaturday"))).toBe(false);
+  });
+
+  it("requires every active filter at once", () => {
+    const both = only("lessBusy", "openSaturday");
+    expect(matchesFilters(ranked({ busyness: "less", openSaturday: true }), both)).toBe(true);
+    expect(matchesFilters(ranked({ busyness: "less", openSaturday: false }), both)).toBe(false);
+    expect(matchesFilters(ranked({ busyness: "typical", openSaturday: true }), both)).toBe(false);
   });
 });
