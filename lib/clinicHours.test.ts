@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { parseOfficeHours, isOpenAt } from "./clinicHours";
+import { parseOfficeHours, isOpenAt, isOpenOnDay } from "./clinicHours";
 
 // Instants are written in UTC (vitest pins TZ=UTC) and read in Los Angeles
 // time by the code under test. 2026-11-04 is a Wednesday; PST (UTC-8) applies
@@ -64,5 +64,23 @@ describe("isOpenAt", () => {
 
   it("returns null when the hours cannot be read", () => {
     expect(isOpenAt("By appointment", WED_10AM_LA)).toBeNull();
+  });
+});
+
+describe("isOpenOnDay", () => {
+  const withSaturday = "Monday-Friday, 9AM-6PM; Saturday, 8AM-4PM";
+
+  it("finds a Saturday range alongside the weekday one", () => {
+    expect(isOpenOnDay(withSaturday, 6)).toBe(true);
+    expect(isOpenOnDay(withSaturday, 3)).toBe(true);
+  });
+
+  it("is false for a day the office never opens", () => {
+    expect(isOpenOnDay("Monday-Friday, 9AM-6PM", 6)).toBe(false);
+    expect(isOpenOnDay(withSaturday, 0)).toBe(false);
+  });
+
+  it("is false when the hours cannot be read", () => {
+    expect(isOpenOnDay("By appointment", 6)).toBe(false);
   });
 });
