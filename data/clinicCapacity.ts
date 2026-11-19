@@ -29,11 +29,11 @@ export type CapacityFigures = {
   seen: number;
 };
 
-/** The report month the figures come from (YYYY-MM). Shown to visitors. */
+/** The report month the figures come from (YYYY-MM). For maintainers; not shown on the site. */
 export const CAPACITY_REPORT_MONTH = "2026-10";
 
 /**
- * Below this share of capacity used, a clinic is highlighted as less busy.
+ * Below this share of capacity used, a clinic is highlighted as having "More openings".
  * The October 2026 network average was 55%, so this marks clinics clearly
  * quieter than average.
  */

@@ -175,9 +175,9 @@ describe("matchesFilters", () => {
     expect(matchesFilters(ranked({ busyness: "more", openNow: false }), only())).toBe(true);
   });
 
-  it("keeps only less busy clinics under Less busy", () => {
-    expect(matchesFilters(ranked({ busyness: "less" }), only("lessBusy"))).toBe(true);
-    expect(matchesFilters(ranked({ busyness: "typical" }), only("lessBusy"))).toBe(false);
+  it("keeps only less busy clinics under More openings", () => {
+    expect(matchesFilters(ranked({ busyness: "less" }), only("moreOpenings"))).toBe(true);
+    expect(matchesFilters(ranked({ busyness: "typical" }), only("moreOpenings"))).toBe(false);
   });
 
   it("treats unreadable hours as not open under Open now", () => {
@@ -192,7 +192,7 @@ describe("matchesFilters", () => {
   });
 
   it("requires every active filter at once", () => {
-    const both = only("lessBusy", "openSaturday");
+    const both = only("moreOpenings", "openSaturday");
     expect(matchesFilters(ranked({ busyness: "less", openSaturday: true }), both)).toBe(true);
     expect(matchesFilters(ranked({ busyness: "less", openSaturday: false }), both)).toBe(false);
     expect(matchesFilters(ranked({ busyness: "typical", openSaturday: true }), both)).toBe(false);

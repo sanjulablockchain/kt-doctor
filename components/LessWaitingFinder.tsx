@@ -24,7 +24,7 @@ type LessWaitingFinderProps = {
 type GeoState = "idle" | "locating" | "unavailable";
 
 const FILTER_LABEL_KEY = {
-  lessBusy: "filterLessBusy",
+  moreOpenings: "filterMoreOpenings",
   openNow: "filterOpenNow",
   openSaturday: "filterOpenSaturday",
 } as const satisfies Record<ClinicFilter, string>;
@@ -57,7 +57,7 @@ function CalendarIcon({ className }: { className: string }) {
   );
 }
 
-const FILTER_ICON = { lessBusy: SparkIcon, openNow: ClockIcon, openSaturday: CalendarIcon } as const;
+const FILTER_ICON = { moreOpenings: SparkIcon, openNow: ClockIcon, openSaturday: CalendarIcon } as const;
 
 function SparkIcon({ className }: { className: string }) {
   return (
@@ -74,7 +74,7 @@ function SparkIcon({ className }: { className: string }) {
 // first, each with its own Healow facility link and its own phone number.
 // Busyness comes from the monthly Location Capacity report (see
 // data/clinicCapacity.ts). Clinics clearly quieter than average are
-// highlighted as "Less busy". Filter chips (Less busy, Open now, Open
+// highlighted as "More openings". Filter chips (More openings, Open now, Open
 // Saturday) combine, and "All" clears them. A visitor can also search by city, ZIP or clinic name, or share their
 // position to order clinics by distance within each busyness tier. The shared
 // Healow link stays one click away (in the empty state and the footer) for
@@ -193,7 +193,7 @@ export function LessWaitingFinder({ onBack, onChoose }: LessWaitingFinderProps) 
         </button>
       </div>
 
-      {/* Filter chips, with the basis for "less busy" beside them on wider
+      {/* Filter chips, with the basis for "More openings" beside them on wider
           screens and under them on phones. */}
       <div className="flex flex-col gap-1.5 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
         <div role="group" aria-label={t("filterLabel")} className="flex min-w-0 flex-wrap gap-2">
@@ -280,21 +280,21 @@ export function LessWaitingFinder({ onBack, onChoose }: LessWaitingFinderProps) 
           className="grid max-h-[38svh] gap-2 overflow-y-auto pr-1.5 [scrollbar-width:thin] sm:grid-cols-2 sm:max-h-[40svh] [&::-webkit-scrollbar]:w-1.5 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-thumb]:border-0 [&::-webkit-scrollbar-thumb]:bg-border"
         >
           {shown.map(({ location, distanceMiles, busyness, openSaturday }) => {
-            const isLessBusy = busyness === "less";
+            const hasMoreOpenings = busyness === "less";
             return (
               <li
                 key={location.id}
                 className={`flex flex-col gap-3 rounded-lg border p-3.5 ${
-                  isLessBusy ? "border-teal/60 bg-teal-tint" : "border-border bg-ivory"
+                  hasMoreOpenings ? "border-teal/60 bg-teal-tint" : "border-border bg-ivory"
                 }`}
               >
                 <div className="min-w-0">
                   <div className="flex items-start justify-between gap-2">
                     <h4 className="font-display text-sm font-bold text-ink">{location.name}</h4>
-                    {isLessBusy && (
+                    {hasMoreOpenings && (
                       <span className="inline-flex shrink-0 items-center gap-1 rounded-full border border-teal/50 bg-surface px-2 py-0.5 font-display text-[0.65rem] font-semibold uppercase tracking-[0.04em] text-teal-dark">
                         <SparkIcon className="h-3 w-3" />
-                        {t("lessBusyBadge")}
+                        {t("moreOpeningsBadge")}
                       </span>
                     )}
                   </div>

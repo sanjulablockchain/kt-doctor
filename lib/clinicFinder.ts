@@ -24,7 +24,7 @@ export type RankedClinic = {
   distanceMiles?: number;
 };
 
-export const CLINIC_FILTERS = ["lessBusy", "openNow", "openSaturday"] as const;
+export const CLINIC_FILTERS = ["moreOpenings", "openNow", "openSaturday"] as const;
 export type ClinicFilter = (typeof CLINIC_FILTERS)[number];
 
 /**
@@ -32,7 +32,7 @@ export type ClinicFilter = (typeof CLINIC_FILTERS)[number];
  * Unreadable hours never count as open, so "Open now" stays a promise.
  */
 export function matchesFilters(clinic: RankedClinic, filters: ReadonlySet<ClinicFilter>): boolean {
-  if (filters.has("lessBusy") && clinic.busyness !== "less") return false;
+  if (filters.has("moreOpenings") && clinic.busyness !== "less") return false;
   if (filters.has("openNow") && clinic.openNow !== true) return false;
   if (filters.has("openSaturday") && !clinic.openSaturday) return false;
   return true;
