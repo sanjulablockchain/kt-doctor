@@ -138,14 +138,37 @@ export const networkBrands: NetworkBrand[] = [
     category: "sriLanka",
   },
   {
+    id: "blue-sapphire-hospital",
+    name: "Blue Sapphire Hospital",
+    tagline: "Ratnapura, Sri Lanka.",
+    taglineEs: "Ratnapura, Sri Lanka.",
+    description:
+      "24-hour hospital on Colombo Road, Ratnapura, with a free OPD consultation, a free ambulance within 5 km and medicine delivery.",
+    descriptionEs:
+      "Hospital abierto las 24 horas en Colombo Road, Ratnapura, con consulta externa (OPD) gratuita, ambulancia gratuita dentro de 5 km y entrega de medicamentos.",
+    services: ["24-Hour Care", "Free OPD Consultation", "Free Ambulance (5 km)", "Medicine Delivery"],
+    servicesEs: [
+      "Atención 24 Horas",
+      "Consulta Externa Gratuita",
+      "Ambulancia Gratuita (5 km)",
+      "Entrega de Medicamentos",
+    ],
+    /* Official lockups from bluesapphirehospitals.lk/images/brand/. The dark
+       variant lightens the navy wordmark so it stays readable on dark cards. */
+    logoSrc: "/blue-sapphire-hospital-logo.svg",
+    logoDarkSrc: "/blue-sapphire-hospital-logo-dark.svg",
+    externalUrl: "https://bluesapphirehospitals.lk",
+    category: "sriLanka",
+  },
+  {
     id: "serendib-healthways",
     name: "Serendib Healthways",
     tagline: "Pediatric health plans across Greater LA.",
     taglineEs: "Planes de salud pediátrica en toda el área de Los Ángeles.",
     description:
-      "A pediatric HMO/IPA network with 20+ clinic locations and 50+ board-certified doctors, offering affordable children's health coverage across Los Angeles County.",
+      "A pediatric HMO/IPA network with 25 clinic locations and 95 doctors, offering affordable children's health coverage across Los Angeles County.",
     descriptionEs:
-      "Una red pediátrica HMO/IPA con más de 20 clínicas y más de 50 médicos certificados, que ofrece cobertura de salud infantil asequible en todo el condado de Los Ángeles.",
+      "Una red pediátrica HMO/IPA con 25 clínicas y 95 médicos, que ofrece cobertura de salud infantil asequible en todo el condado de Los Ángeles.",
     services: ["Pediatric HMO/IPA", "Same-Day Appointments", "Telehealth", "After-Hours Urgent Care"],
     servicesEs: ["HMO/IPA Pediátrico", "Citas el Mismo Día", "Telesalud", "Atención de Urgencia Fuera de Horario"],
     logoSrc: "/serendib-healthways-logo.svg",
@@ -162,9 +185,9 @@ export const networkBrands: NetworkBrand[] = [
     tagline: "Out of hours? We're here for yours.",
     taglineEs: "¿Fuera de horario? Aquí estamos para ustedes.",
     description:
-      "24/7 pediatric urgent care across more than 20 California clinics, for ages 0 to 21, accepted by all major insurance plans.",
+      "24/7 pediatric urgent care across 25 California clinics, for ages 0 to 21, accepted by all major insurance plans.",
     descriptionEs:
-      "Atención de urgencia pediátrica las 24 horas en más de 20 clínicas de California, para edades de 0 a 21 años, aceptando todos los seguros principales.",
+      "Atención de urgencia pediátrica las 24 horas en 25 clínicas de California, para edades de 0 a 21 años, aceptando todos los seguros principales.",
     services: ["24/7 Urgent Care", "Same-Day Appointments", "Ages 0 to 21", "All Insurance Accepted"],
     servicesEs: ["Atención de Urgencia 24/7", "Citas el Mismo Día", "Edades de 0 a 21", "Todos los Seguros Aceptados"],
     logoSrc: "/pediatric-after-hour-logo.png",

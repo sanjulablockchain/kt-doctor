@@ -57,9 +57,9 @@ export const faqs: FaqItem[] = [
     question: "Can I switch my child's doctor within the network?",
     questionEs: "¿Puedo cambiar el médico de mi hijo dentro de la red?",
     answer:
-      "Absolutely. With 89+ providers across 25 locations, you can switch pediatricians at any time. Your child's medical records are centralized and accessible from any KTMG clinic, so there's no paperwork or delays when transitioning to a new provider.",
+      "Absolutely. With 95 doctors across 25 locations, you can switch pediatricians at any time. Your child's medical records are centralized and accessible from any KTMG clinic, so there's no paperwork or delays when transitioning to a new provider.",
     answerEs:
-      "Por supuesto. Con más de 89 proveedores en 25 ubicaciones, puede cambiar de pediatra en cualquier momento. Los registros médicos de su hijo están centralizados y accesibles desde cualquier clínica de KTMG, por lo que no hay papeleo ni demoras al cambiar de proveedor.",
+      "Por supuesto. Con 95 médicos en 25 ubicaciones, puede cambiar de pediatra en cualquier momento. Los registros médicos de su hijo están centralizados y accesibles desde cualquier clínica de KTMG, por lo que no hay papeleo ni demoras al cambiar de proveedor.",
   },
   {
     id: "after-hours",

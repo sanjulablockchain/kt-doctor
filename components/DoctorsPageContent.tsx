@@ -4,6 +4,7 @@ import Image from "next/image";
 import { useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { doctors } from "@/data/doctors";
+import { DOCTOR_COUNT } from "@/data/siteStats";
 import { locations } from "@/data/locations";
 import { filterDoctors, getAllSpecialties } from "@/lib/filters";
 import { DoctorCard } from "@/components/DoctorCard";
@@ -73,7 +74,7 @@ export function DoctorsPageContent() {
       <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
         {t("heading")}
       </h1>
-      <p className="mt-2 max-w-xl text-ink-soft">{t("description", { count: doctors.length })}</p>
+      <p className="mt-2 max-w-xl text-ink-soft">{t("description", { count: DOCTOR_COUNT })}</p>
 
       <section className="mt-8 overflow-hidden rounded-3xl border border-border bg-surface shadow-card">
         <div className="flex flex-col gap-6 p-6 sm:flex-row sm:items-center sm:gap-8 sm:p-8">

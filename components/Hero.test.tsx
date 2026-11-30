@@ -1,5 +1,5 @@
-import { describe, it, expect } from "vitest";
-import { screen, within } from "@testing-library/react";
+import { describe, it, expect, vi } from "vitest";
+import { act, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { renderWithIntl as render } from "@/lib/test-utils";
 import { Hero } from "./Hero";
@@ -224,10 +224,25 @@ describe("Hero", () => {
     const terms = screen.getAllByRole("term").map((el) => el.textContent);
     expect(terms).toEqual([
       "Clinic locations",
-      "Board-certified providers",
+      "Doctors",
       "Years of pediatric care",
       "Ages served",
     ]);
+  });
+
+  it("counts the doctors stat up to the confirmed 95 doctors", () => {
+    vi.useFakeTimers();
+    try {
+      render(<Hero />);
+      act(() => {
+        vi.advanceTimersByTime(1500);
+      });
+      const definitions = screen.getAllByRole("definition").map((el) => el.textContent);
+      expect(definitions).toContain("95");
+      expect(definitions).not.toContain("95+");
+    } finally {
+      vi.useRealTimers();
+    }
   });
 
   it("renders the embedded One Network panel with its social row", () => {

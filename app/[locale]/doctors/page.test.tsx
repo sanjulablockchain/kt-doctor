@@ -67,4 +67,12 @@ describe("DoctorsPage", () => {
     expect(screen.getByText("Nuestros Doctores")).toBeInTheDocument();
     expect(screen.getByPlaceholderText("Buscar por nombre...")).toBeInTheDocument();
   });
+
+  it("states the confirmed 95 doctors in the intro, in both languages", () => {
+    const { unmount } = renderWithIntl(<DoctorsPage />);
+    expect(screen.getByText(/^95 doctors across Greater LA\./)).toBeInTheDocument();
+    unmount();
+    renderWithIntl(<DoctorsPage />, "es");
+    expect(screen.getByText(/^95 médicos en el área de Los Ángeles\./)).toBeInTheDocument();
+  });
 });
