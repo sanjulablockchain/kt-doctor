@@ -5,6 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { locations } from "@/data/locations";
 import { doctors } from "@/data/doctors";
+import { DOCTOR_COUNT } from "@/data/siteStats";
 import { networkBrands } from "@/data/network";
 import { Hero } from "@/components/Hero";
 import { AfterHoursCtaBanner } from "@/components/AfterHoursCtaBanner";
@@ -212,7 +213,7 @@ export function HomePageContent() {
                   {t("teamEyebrow")}
                 </span>
                 <h2 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                  {t("teamHeading", { count: doctors.length })}
+                  {t("teamHeading", { count: DOCTOR_COUNT })}
                 </h2>
               </div>
               <Link
@@ -334,7 +335,7 @@ export function HomePageContent() {
             <InfoStatCard
               href="/careers"
               variant="teal"
-              stat={`${doctors.length}+`}
+              stat={`${DOCTOR_COUNT}`}
               statLabel={t("careersStatLabel")}
               heading={t("careersHeading")}
               body={t("careersBody")}

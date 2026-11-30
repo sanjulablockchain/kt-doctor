@@ -2,14 +2,15 @@ import { describe, it, expect } from "vitest";
 import { networkBrands, networkCategoryOrder } from "./network";
 
 describe("network brand data", () => {
-  it("has exactly 9 brands", () => {
-    expect(networkBrands).toHaveLength(9);
+  it("has exactly 10 brands", () => {
+    expect(networkBrands).toHaveLength(10);
     expect(networkBrands.map((b) => b.id).sort()).toEqual(
       [
         "ktmg",
         "laipt",
         "st-gianna",
         "st-joseph-hospital",
+        "blue-sapphire-hospital",
         "serendib-healthways",
         "pediatric-after-hour",
         "human-compass-mso",
@@ -63,12 +64,37 @@ describe("network brand data", () => {
     expect(sjh?.category).toBe("sriLanka");
   });
 
+  it("Blue Sapphire Hospital sits right after St. Joseph Hospital and links to its own site", () => {
+    const ids = networkBrands.map((b) => b.id);
+    expect(ids.indexOf("blue-sapphire-hospital")).toBe(ids.indexOf("st-joseph-hospital") + 1);
+
+    const brand = networkBrands.find((b) => b.id === "blue-sapphire-hospital");
+    expect(brand?.name).toBe("Blue Sapphire Hospital");
+    expect(brand?.tagline).toContain("Ratnapura, Sri Lanka");
+    expect(brand?.description).toBe(
+      "24-hour hospital on Colombo Road, Ratnapura, with a free OPD consultation, a free ambulance within 5 km and medicine delivery."
+    );
+    expect(brand?.externalUrl).toBe("https://bluesapphirehospitals.lk");
+    expect(brand?.internalHref).toBeUndefined();
+    expect(brand?.logoSrc).toBe("/blue-sapphire-hospital-logo.svg");
+    expect(brand?.logoDarkSrc).toBe("/blue-sapphire-hospital-logo-dark.svg");
+    expect(brand?.services.length).toBeGreaterThan(0);
+    expect(brand?.servicesEs).toHaveLength(brand!.services.length);
+    expect(brand?.category).toBe("sriLanka");
+  });
+
   it("Serendib Healthways links externally with its real logo", () => {
     const brand = networkBrands.find((b) => b.id === "serendib-healthways");
     expect(brand?.externalUrl).toBe("https://www.serendibhealthways.com/");
     expect(brand?.internalHref).toBeUndefined();
     expect(brand?.logoSrc).toBe("/serendib-healthways-logo.svg");
     expect(brand?.services.length).toBeGreaterThan(0);
+  });
+
+  it("Serendib Healthways states the confirmed 25 clinics and 95 doctors", () => {
+    const brand = networkBrands.find((b) => b.id === "serendib-healthways");
+    expect(brand?.description).toContain("25 clinic locations and 95 doctors");
+    expect(brand?.descriptionEs).toContain("25 clínicas y 95 médicos");
   });
 
   it("After-Hours Pediatric Urgent Care links externally with its real logo", () => {

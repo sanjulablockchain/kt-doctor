@@ -5,7 +5,6 @@ import { renderWithIntl as render } from "@/lib/test-utils";
 import { CareersPageContent } from "./CareersPageContent";
 import { positions } from "@/data/careers";
 import { locations } from "@/data/locations";
-import { doctors } from "@/data/doctors";
 
 vi.mock("@/components/LocationsMapLeaflet", () => ({
   LocationsMapLeaflet: ({ locations }: { locations: Array<{ id: string }> }) => (
@@ -87,7 +86,9 @@ describe("CareersPageContent", () => {
       screen.getByRole("heading", { name: "Join the Largest Pediatric Network in LA" })
     ).toBeInTheDocument();
     expect(screen.getByText(String(locations.length))).toBeInTheDocument();
-    expect(screen.getByText(`${doctors.length}+`)).toBeInTheDocument();
+    expect(screen.getByText("95")).toBeInTheDocument();
+    expect(screen.getByText("Doctors across our network")).toBeInTheDocument();
+    expect(screen.getByText(/our 25 clinics and 95 doctors span greater los angeles/i)).toBeInTheDocument();
   });
 
   it("opens a details modal with responsibilities and requirements when a position's details link is clicked", async () => {

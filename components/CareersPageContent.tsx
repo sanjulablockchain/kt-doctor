@@ -18,7 +18,7 @@ import {
   type EmploymentType,
 } from "@/data/careers";
 import { locations } from "@/data/locations";
-import { doctors } from "@/data/doctors";
+import { DOCTOR_COUNT } from "@/data/siteStats";
 import { withBasePath } from "@/lib/basePath";
 
 const DEPT_KEY: Record<Department, string> = {
@@ -317,7 +317,7 @@ export function CareersPageContent() {
             {t("laNetworkHeading")}
           </h2>
           <p className="mt-2 max-w-2xl text-ink-soft">
-            {t("laNetworkIntro", { clinicCount: locations.length, providerCount: doctors.length })}
+            {t("laNetworkIntro", { clinicCount: locations.length, providerCount: DOCTOR_COUNT })}
           </p>
         </Reveal>
         <div className="mt-6 grid gap-3 sm:grid-cols-3">
@@ -326,7 +326,7 @@ export function CareersPageContent() {
             <p className="mt-1 text-sm text-ink-soft">{t("laNetworkStatClinics")}</p>
           </div>
           <div className="rounded-2xl border border-border bg-surface p-5 text-center shadow-card">
-            <p className="font-display text-3xl font-extrabold text-teal-dark">{doctors.length}+</p>
+            <p className="font-display text-3xl font-extrabold text-teal-dark">{DOCTOR_COUNT}</p>
             <p className="mt-1 text-sm text-ink-soft">{t("laNetworkStatProviders")}</p>
           </div>
           <div className="rounded-2xl border border-border bg-surface p-5 text-center shadow-card">

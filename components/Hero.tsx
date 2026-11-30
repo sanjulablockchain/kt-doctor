@@ -5,7 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { locations } from "@/data/locations";
-import { doctors } from "@/data/doctors";
+import { DOCTOR_COUNT } from "@/data/siteStats";
 import { partners } from "@/data/partners";
 import { networkBrands } from "@/data/network";
 import { AFTER_HOURS_PHONE } from "@/lib/constants";
@@ -155,7 +155,7 @@ export function Hero() {
 
   const stats = [
     { label: t("statClinics"), value: `${locations.length}` },
-    { label: t("statProviders"), value: `${doctors.length}+` },
+    { label: t("statProviders"), value: `${DOCTOR_COUNT}` },
     { label: t("statYears"), value: "18+" },
     { label: t("statAges"), value: "0-21" },
   ];
