@@ -79,8 +79,8 @@ export const stories: Story[] = [
       {
         heading: "We're Here When Your Child Needs Care",
         headingEs: "Estamos Aquí Cuando su Hijo Necesita Atención",
-        body: `Same-day sick visits are available at our 25 clinics across Greater Los Angeles, and telehealth is available 24/7. For evenings and weekends, our After-Hours Pediatric Urgent Care is open weeknights 6pm to 11pm and all day on weekends. Call ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE}`,
-        bodyEs: `Ofrecemos consultas por enfermedad el mismo día en nuestras 25 clínicas en el área metropolitana de Los Ángeles, y telesalud disponible 24/7. Para las noches y los fines de semana, nuestra Atención de Urgencia Pediátrica Fuera de Horario abre entre semana de 6pm a 11pm y todo el día los fines de semana. Llame al ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE_ES}`,
+        body: `Same-day sick visits are available at our 26 clinics across Greater Los Angeles, and telehealth is available 24/7. For evenings and weekends, our After-Hours Pediatric Urgent Care is open weeknights 6pm to 11pm and all day on weekends. Call ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE}`,
+        bodyEs: `Ofrecemos consultas por enfermedad el mismo día en nuestras 26 clínicas en el área metropolitana de Los Ángeles, y telesalud disponible 24/7. Para las noches y los fines de semana, nuestra Atención de Urgencia Pediátrica Fuera de Horario abre entre semana de 6pm a 11pm y todo el día los fines de semana. Llame al ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE_ES}`,
       },
     ],
   },
@@ -135,8 +135,8 @@ export const stories: Story[] = [
       {
         heading: "Here for You Before and After the Trip",
         headingEs: "Aquí para Usted Antes y Después del Viaje",
-        body: `Need a checkup before you leave or a sick visit when you get back? Same-day visits are available at our 25 clinics across Greater Los Angeles, and telehealth is available 24/7. For evenings and weekends, our After-Hours Pediatric Urgent Care is open weeknights 6pm to 11pm and all day on weekends. Call ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE}`,
-        bodyEs: `¿Necesita un chequeo antes de salir o una consulta por enfermedad al regresar? Ofrecemos consultas el mismo día en nuestras 25 clínicas en el área metropolitana de Los Ángeles, y telesalud disponible 24/7. Para las noches y los fines de semana, nuestra Atención de Urgencia Pediátrica Fuera de Horario abre entre semana de 6pm a 11pm y todo el día los fines de semana. Llame al ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE_ES}`,
+        body: `Need a checkup before you leave or a sick visit when you get back? Same-day visits are available at our 26 clinics across Greater Los Angeles, and telehealth is available 24/7. For evenings and weekends, our After-Hours Pediatric Urgent Care is open weeknights 6pm to 11pm and all day on weekends. Call ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE}`,
+        bodyEs: `¿Necesita un chequeo antes de salir o una consulta por enfermedad al regresar? Ofrecemos consultas el mismo día en nuestras 26 clínicas en el área metropolitana de Los Ángeles, y telesalud disponible 24/7. Para las noches y los fines de semana, nuestra Atención de Urgencia Pediátrica Fuera de Horario abre entre semana de 6pm a 11pm y todo el día los fines de semana. Llame al ${AFTER_HOURS_PHONE}.\n\n${NOT_MEDICAL_ADVICE_ES}`,
       },
     ],
   },

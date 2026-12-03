@@ -2,8 +2,17 @@ import { describe, it, expect } from "vitest";
 import { locations } from "./locations";
 
 describe("locations data", () => {
-  it("has 24 physical clinics plus the telehealth pseudo-location", () => {
-    expect(locations).toHaveLength(25);
+  it("has 25 physical clinics plus the telehealth pseudo-location", () => {
+    expect(locations).toHaveLength(26);
+  });
+
+  it("includes the newly acquired Newhall (Santa Clarita) office, added 2026-12-03", () => {
+    const newhall = locations.find((l) => l.id === "newhall");
+    expect(newhall).toBeDefined();
+    // Street ZIP is 91321. 91322, as given in the request, is the P.O. Box ZIP.
+    expect(newhall?.address).toBe("22621 Lyons Ave, Newhall, CA 91321");
+    expect(newhall?.lat).toBeCloseTo(34.3812, 3);
+    expect(newhall?.lng).toBeCloseTo(-118.5299, 3);
   });
 
   it("includes Camarillo — re-added 2026-07-22 per client direction", () => {
@@ -65,11 +74,12 @@ describe("locations data", () => {
     expect(telehealth?.lng).toBeUndefined();
   });
 
-  it("gives every real clinic a Healow per-facility booking URL; telehealth and Camarillo have none", () => {
+  it("gives every real clinic a Healow per-facility booking URL; telehealth, Camarillo and Newhall have none", () => {
     for (const loc of locations) {
-      // Camarillo is not in Healow (no facility deep link); telehealth has no
-      // physical facility page. Both fall back to the shared BOOKING_URL.
-      if (loc.id === "telehealth" || loc.id === "camarillo") {
+      // Camarillo and Newhall are not in Healow (no facility deep link);
+      // telehealth has no physical facility page. All fall back to the shared
+      // BOOKING_URL.
+      if (loc.id === "telehealth" || loc.id === "camarillo" || loc.id === "newhall") {
         expect(loc.bookingUrl).toBeUndefined();
         continue;
       }

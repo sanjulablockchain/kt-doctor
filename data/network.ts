@@ -45,9 +45,9 @@ export const networkBrands: NetworkBrand[] = [
     tagline: "The flagship pediatric network.",
     taglineEs: "La red pediátrica insignia.",
     description:
-      "Board-certified pediatric care across 25 clinics in Greater LA, for ages 0 to 21.",
+      "Board-certified pediatric care across 26 clinics in Greater LA, for ages 0 to 21.",
     descriptionEs:
-      "Atención pediátrica certificada en 25 clínicas del área de Los Ángeles, para edades de 0 a 21 años.",
+      "Atención pediátrica certificada en 26 clínicas del área de Los Ángeles, para edades de 0 a 21 años.",
     services: ["Primary Care", "Urgent Care", "Telehealth", "Newborn Care"],
     servicesEs: ["Atención Primaria", "Atención de Urgencia", "Telesalud", "Cuidado del Recién Nacido"],
     logoSrc: "/nav_logo.png",
@@ -166,9 +166,9 @@ export const networkBrands: NetworkBrand[] = [
     tagline: "Pediatric health plans across Greater LA.",
     taglineEs: "Planes de salud pediátrica en toda el área de Los Ángeles.",
     description:
-      "A pediatric HMO/IPA network with 25 clinic locations and 95 doctors, offering affordable children's health coverage across Los Angeles County.",
+      "A pediatric HMO/IPA network with 26 clinic locations and 96 doctors, offering affordable children's health coverage across Los Angeles County.",
     descriptionEs:
-      "Una red pediátrica HMO/IPA con 25 clínicas y 95 médicos, que ofrece cobertura de salud infantil asequible en todo el condado de Los Ángeles.",
+      "Una red pediátrica HMO/IPA con 26 clínicas y 96 médicos, que ofrece cobertura de salud infantil asequible en todo el condado de Los Ángeles.",
     services: ["Pediatric HMO/IPA", "Same-Day Appointments", "Telehealth", "After-Hours Urgent Care"],
     servicesEs: ["HMO/IPA Pediátrico", "Citas el Mismo Día", "Telesalud", "Atención de Urgencia Fuera de Horario"],
     logoSrc: "/serendib-healthways-logo.svg",
@@ -185,9 +185,9 @@ export const networkBrands: NetworkBrand[] = [
     tagline: "Out of hours? We're here for yours.",
     taglineEs: "¿Fuera de horario? Aquí estamos para ustedes.",
     description:
-      "24/7 pediatric urgent care across 25 California clinics, for ages 0 to 21, accepted by all major insurance plans.",
+      "24/7 pediatric urgent care across 26 California clinics, for ages 0 to 21, accepted by all major insurance plans.",
     descriptionEs:
-      "Atención de urgencia pediátrica las 24 horas en 25 clínicas de California, para edades de 0 a 21 años, aceptando todos los seguros principales.",
+      "Atención de urgencia pediátrica las 24 horas en 26 clínicas de California, para edades de 0 a 21 años, aceptando todos los seguros principales.",
     services: ["24/7 Urgent Care", "Same-Day Appointments", "Ages 0 to 21", "All Insurance Accepted"],
     servicesEs: ["Atención de Urgencia 24/7", "Citas el Mismo Día", "Edades de 0 a 21", "Todos los Seguros Aceptados"],
     logoSrc: "/pediatric-after-hour-logo.png",

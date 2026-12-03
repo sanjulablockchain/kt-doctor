@@ -3,15 +3,15 @@ import { doctors } from "./doctors";
 import { locations } from "./locations";
 
 describe("doctors data", () => {
-  it("has 61 doctors — 56 Healow-confirmed plus the 5 Camarillo providers re-added 2026-07-22", () => {
-    expect(doctors.length).toBe(61);
+  it("has 62 doctors: 56 Healow-confirmed, the 5 Camarillo providers and Dr. Umali at Newhall", () => {
+    expect(doctors.length).toBe(62);
   });
 
-  it("every doctor has a real per-doctor Healow booking link, except the non-Healow Camarillo providers", () => {
+  it("every doctor has a real per-doctor Healow booking link, except the non-Healow Camarillo and Newhall providers", () => {
     for (const doc of doctors) {
-      // The Camarillo providers are the one documented exception — they are not
-      // in Healow, so they have no healowUrl and fall back to BOOKING_URL.
-      if (doc.locationIds.includes("camarillo")) {
+      // The Camarillo and Newhall providers are the documented exceptions: they
+      // are not in Healow, so they have no healowUrl and fall back to BOOKING_URL.
+      if (doc.locationIds.includes("camarillo") || doc.locationIds.includes("newhall")) {
         expect(doc.healowUrl).toBeUndefined();
         continue;
       }
@@ -84,6 +84,16 @@ describe("doctors data", () => {
     for (const name of ["Peter Jackson", "Rachel Barbour", "Aziz Nourmand"]) {
       expect(doctors.find((d) => d.name === name)).toBeUndefined();
     }
+  });
+
+  it("adds Dr. Maria Sandra A. Umali, MD at Newhall as Internal Medicine, per her NPI record (2026-12-03)", () => {
+    const umali = doctors.find((d) => d.id === "maria-sandra-umali");
+    expect(umali).toBeDefined();
+    expect(umali?.name).toBe("Maria Sandra A. Umali");
+    expect(umali?.credentials).toBe("MD");
+    expect(umali?.specialties).toEqual(["Internal Medicine"]);
+    expect(umali?.locationIds).toEqual(["newhall"]);
+    expect(umali?.healowUrl).toBeUndefined();
   });
 
   it("re-adds the 5 Camarillo providers (2026-07-22), each mapped to the camarillo location with no Healow link", () => {

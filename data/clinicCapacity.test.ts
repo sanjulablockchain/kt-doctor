@@ -17,7 +17,12 @@ describe("clinicCapacity", () => {
   });
 
   it("covers every physical clinic, so none drops to the bottom of the finder by accident", () => {
-    const physical = locations.filter((l) => typeof l.lat === "number");
+    // Newhall joined 2026-12-03, after the October 2026 report: it has no
+    // figures yet. Remove it from this list once a monthly report includes it.
+    const notYetReported = new Set(["newhall"]);
+    const physical = locations.filter(
+      (l) => typeof l.lat === "number" && !notYetReported.has(l.id)
+    );
     for (const clinic of physical) {
       expect(clinicCapacity[clinic.id], `${clinic.id} has no capacity figures`).toBeDefined();
     }
@@ -67,5 +72,6 @@ describe("busynessFor", () => {
 
   it("reports unknown for a clinic with no figures rather than guessing", () => {
     expect(busynessFor("telehealth")).toBe("unknown");
+    expect(busynessFor("newhall")).toBe("unknown");
   });
 });

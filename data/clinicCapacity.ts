@@ -19,6 +19,11 @@
 //
 // Not copied: "Camarillo UC" (no page on this site) and "La Canada
 // TeleHealth" (telehealth is not a place to walk into).
+//
+// Not yet in a report: Newhall (newly acquired, added 2026-12-03). Until it
+// has figures it shows as "unknown" (no badge, listed after clinics with
+// figures). Add it at the next refresh and drop it from the test's
+// notYetReported list.
 
 export const BUSYNESS_LEVELS = ["less", "typical", "more", "unknown"] as const;
 export type Busyness = (typeof BUSYNESS_LEVELS)[number];
