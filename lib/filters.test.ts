@@ -17,8 +17,13 @@ describe("filterDoctors", () => {
   });
 
   it("filters by specialty", () => {
-    const result = filterDoctors(doctors, { specialty: "Pediatrics" });
-    expect(result).toHaveLength(doctors.length);
+    const pediatrics = filterDoctors(doctors, { specialty: "Pediatrics" });
+    expect(pediatrics.length).toBeGreaterThan(0);
+    expect(pediatrics.every((d) => d.specialties.includes("Pediatrics"))).toBe(true);
+
+    const internalMedicine = filterDoctors(doctors, { specialty: "Internal Medicine" });
+    expect(internalMedicine.map((d) => d.id)).toEqual(["maria-sandra-umali"]);
+    expect(pediatrics.length + internalMedicine.length).toBe(doctors.length);
   });
 
   it("filters by search matching name (case-insensitive)", () => {
@@ -34,7 +39,7 @@ describe("filterDoctors", () => {
 
 describe("getAllSpecialties", () => {
   it("returns a de-duplicated, sorted list of specialties", () => {
-    expect(getAllSpecialties(doctors)).toEqual(["Pediatrics"]);
+    expect(getAllSpecialties(doctors)).toEqual(["Internal Medicine", "Pediatrics"]);
   });
 });
 

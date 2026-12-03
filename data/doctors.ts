@@ -133,4 +133,11 @@ export const doctors: Doctor[] = [
   { id: "heidi-erickson", name: "Heidi Erickson", credentials: "CPNP", specialties: ["Pediatrics"], locationIds: ["camarillo"] },
   { id: "jon-dandrea", name: "Jon D'Andrea", credentials: "MD", specialties: ["Pediatrics"], locationIds: ["camarillo"] },
   { id: "lynn-garcia-galan", name: "Lynn Garcia-Galan", credentials: "MD", specialties: ["Pediatrics"], locationIds: ["camarillo"] },
+  // Newhall provider, added 2026-12-03 with the newly acquired Newhall office
+  // at Mr. Sunil's request. Specialty is "Internal Medicine", not Pediatrics:
+  // the NPI registry (NPI 1790817328) lists her as Internal Medicine, with
+  // Gastroenterology primary and Cardiovascular Disease, and no pediatric
+  // taxonomy (Sanjula's call, 2026-12-03). Not in Healow yet: no healowUrl
+  // (UI falls back to the shared BOOKING_URL) and no photo (initials avatar).
+  { id: "maria-sandra-umali", name: "Maria Sandra A. Umali", credentials: "MD", specialties: ["Internal Medicine"], locationIds: ["newhall"] },
 ];

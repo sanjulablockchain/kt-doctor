@@ -221,6 +221,29 @@ export const locations: Location[] = [
     photos: ["/locations/mission-hills/1.png", "/locations/mission-hills/2.png", "/locations/mission-hills/3.png"],
   },
   {
+    id: "newhall",
+    name: "Newhall",
+    // Newly acquired office, added 2026-12-03 at Mr. Sunil's request. The
+    // request gave ZIP 91322, but that is the practice's P.O. Box ZIP; the
+    // street address is 91321 per the NPI registry (location address of NPI
+    // 1790817328 / 1437494432) and county property records. Lat/lng is the
+    // OpenStreetMap match for this exact address (not city-level).
+    // Not in Healow yet: no per-facility `bookingUrl`, so "Book Now" falls
+    // back to the shared BOOKING_URL (as with Camarillo). Phone, email and
+    // hours are KT's main line, customer service inbox and standard hours,
+    // per Sanjula, until the office supplies its own. No photos yet.
+    address: "22621 Lyons Ave, Newhall, CA 91321",
+    phone: "(818) 361-5437",
+    email: "customerservice@ktdoctor.com",
+    extension: "",
+    lat: 34.3812,
+    lng: -118.5299,
+    description:
+      "Our newest office, on Lyons Avenue in the Newhall area of Santa Clarita, near Old Town Newhall. Dr. Maria Sandra A. Umali, MD, practices here. Telehealth appointments are available seven days a week.",
+    hours: { officeHours: "Monday-Friday, 9AM-6PM", telehealthHours: "Monday-Sunday, 9AM-8PM" },
+    photos: [],
+  },
+  {
     id: "northridge",
     name: "Northridge",
     address: "8628 Reseda Blvd, Northridge, CA 91324",

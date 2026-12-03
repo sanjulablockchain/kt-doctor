@@ -230,7 +230,7 @@ describe("Hero", () => {
     ]);
   });
 
-  it("counts the doctors stat up to the confirmed 95 doctors", () => {
+  it("counts the doctors stat up to the confirmed 96 doctors", () => {
     vi.useFakeTimers();
     try {
       render(<Hero />);
@@ -238,8 +238,8 @@ describe("Hero", () => {
         vi.advanceTimersByTime(1500);
       });
       const definitions = screen.getAllByRole("definition").map((el) => el.textContent);
-      expect(definitions).toContain("95");
-      expect(definitions).not.toContain("95+");
+      expect(definitions).toContain("96");
+      expect(definitions).not.toContain("96+");
     } finally {
       vi.useRealTimers();
     }

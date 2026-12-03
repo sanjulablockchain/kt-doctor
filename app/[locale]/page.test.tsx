@@ -274,13 +274,13 @@ describe("Home page", () => {
     ).toBeInTheDocument();
   });
 
-  it("states the confirmed 95 doctors in the team heading", async () => {
+  it("states the confirmed 96 doctors in the team heading", async () => {
     await renderHome();
-    expect(screen.getByRole("heading", { name: "95 doctors" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "96 doctors" })).toBeInTheDocument();
   });
 
-  it("states the confirmed 95 doctors in the team heading in Spanish", async () => {
+  it("states the confirmed 96 doctors in the team heading in Spanish", async () => {
     await renderHome("es");
-    expect(screen.getByRole("heading", { name: "95 médicos" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "96 médicos" })).toBeInTheDocument();
   });
 });

@@ -43,7 +43,7 @@ describe("stories data", () => {
       const s = stories.find((story) => story.id === id)!;
       const last = s.sections[s.sections.length - 1];
       for (const body of [last.body, last.bodyEs]) {
-        expect(body).toContain("25");
+        expect(body).toContain("26");
         expect(body).toContain("24/7");
         expect(body).toContain("6pm");
         expect(body).toContain("11pm");

@@ -91,10 +91,10 @@ describe("network brand data", () => {
     expect(brand?.services.length).toBeGreaterThan(0);
   });
 
-  it("Serendib Healthways states the confirmed 25 clinics and 95 doctors", () => {
+  it("Serendib Healthways states the confirmed 26 clinics and 96 doctors", () => {
     const brand = networkBrands.find((b) => b.id === "serendib-healthways");
-    expect(brand?.description).toContain("25 clinic locations and 95 doctors");
-    expect(brand?.descriptionEs).toContain("25 clínicas y 95 médicos");
+    expect(brand?.description).toContain("26 clinic locations and 96 doctors");
+    expect(brand?.descriptionEs).toContain("26 clínicas y 96 médicos");
   });
 
   it("After-Hours Pediatric Urgent Care links externally with its real logo", () => {
