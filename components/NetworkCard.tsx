@@ -2,11 +2,15 @@ import Image from "next/image";
 import { useLocale, useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import type { NetworkBrand, NetworkSocialPlatform } from "@/data/network";
+import { brandHref, type ReferralPlacement } from "@/data/referralLinks";
 import { withBasePath } from "@/lib/basePath";
 
 type NetworkCardProps = {
   brand: NetworkBrand;
   compact?: boolean;
+  /* Where the card sits, which picks the brand's tracked link (see
+     data/referralLinks.ts). Required so a new usage can't drop tracking. */
+  placement: Exclude<ReferralPlacement, "heroCard">;
 };
 
 // Single-path brand glyphs on a 24x24 grid, filled with currentColor.
@@ -33,7 +37,7 @@ const SOCIAL_PLATFORM_LABELS: Record<NetworkSocialPlatform, string> = {
   tiktok: "TikTok",
 };
 
-export function NetworkCard({ brand, compact = false }: NetworkCardProps) {
+export function NetworkCard({ brand, compact = false, placement }: NetworkCardProps) {
   const t = useTranslations("Network");
   const locale = useLocale();
   const tagline = locale === "es" ? brand.taglineEs : brand.tagline;
@@ -116,7 +120,7 @@ export function NetworkCard({ brand, compact = false }: NetworkCardProps) {
           </Link>
         ) : (
           <a
-            href={brand.externalUrl}
+            href={brandHref(brand, placement)}
             target="_blank"
             rel="noopener noreferrer"
             className="font-display font-semibold text-teal-dark hover:text-teal"

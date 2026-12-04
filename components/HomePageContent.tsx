@@ -279,7 +279,7 @@ export function HomePageContent() {
         <div className="mt-8 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
           {networkBrands.slice(0, 4).map((brand, i) => (
             <Reveal key={brand.id} delayMs={Math.min(i, 4) * 70} className="h-full">
-              <NetworkCard brand={brand} compact />
+              <NetworkCard brand={brand} compact placement="networkCard" />
             </Reveal>
           ))}
         </div>
