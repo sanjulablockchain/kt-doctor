@@ -19,6 +19,9 @@ type ReasonTileProps = {
   icon: ReactNode; // inner <path>/<rect>/<circle> of a 24x24 stroke icon
   title: string;
   body: ReactNode;
+  /* Optional "Visit X" label under the body, so a tile that leaves the site
+     reads as clickable. Plain text: the title stays the one link. */
+  cta?: string;
 } & ({ href: string; external?: false } | { href: string; external: true; newTabNote: string });
 
 // The title is the tile's link; its `after:` overlay stretches the hit area
@@ -27,7 +30,7 @@ const tileLinkClass =
   "after:absolute after:inset-0 after:content-[''] focus-visible:outline-none";
 
 function ReasonTile(props: ReasonTileProps) {
-  const { icon, title, body, href } = props;
+  const { icon, title, body, cta, href } = props;
   return (
     <li className="hero-fade group relative flex gap-3.5 rounded-2xl border border-white/15 bg-white/[0.07] p-4 backdrop-blur-md transition-colors hover:border-teal/60 hover:bg-white/10 has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-teal-tint sm:flex-col sm:gap-3 sm:p-5 xl:p-[clamp(0.875rem,2.2svh,1.25rem)]">
       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal/15 text-teal-bright">
@@ -60,6 +63,15 @@ function ReasonTile(props: ReasonTileProps) {
           )}
         </h3>
         <p className="text-[13px] leading-snug text-ivory/75">{body}</p>
+        {cta && (
+          // Styled like the hero's other inline links (font-display semibold
+          // plus ArrowIcon); the diagonal arrow marks a link off the site, as
+          // on the after-hours link. The tile's `group` drives the arrow nudge.
+          <span className="mt-1.5 inline-flex items-center gap-1.5 self-start font-display text-[13px] font-semibold text-teal-bright transition-colors group-hover:text-ivory">
+            {cta}
+            <ArrowIcon diagonal colorClass="text-current" />
+          </span>
+        )}
       </div>
     </li>
   );
@@ -155,6 +167,7 @@ export function HeroWhySlide() {
           newTabNote={newTabNote}
           title={t("whyTherapyTitle")}
           body={t("whyTherapyBody", { center: laipt.name })}
+          cta={t("whyTherapyCta")}
           icon={
             <path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z" />
           }

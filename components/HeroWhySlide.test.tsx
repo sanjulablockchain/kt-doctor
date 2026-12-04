@@ -66,6 +66,22 @@ describe("HeroWhySlide", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a Visit LAIPT label on the therapy card only, inside the card's click area", () => {
+    render(<HeroWhySlide />);
+    const label = screen.getByText("Visit LAIPT");
+    const card = screen.getByRole("link", { name: "No kid left out (opens in a new tab)" }).closest("li");
+    expect(card).toContainElement(label);
+    // The tile, not the label, is the target: the title link's overlay
+    // stretches over the whole card, which is what makes it >= 44px.
+    expect(label.closest("a")).toBeNull();
+    expect(card).toHaveClass("relative");
+    expect(screen.getByRole("link", { name: "No kid left out (opens in a new tab)" })).toHaveClass(
+      "after:absolute",
+      "after:inset-0"
+    );
+    expect(screen.getAllByText(/^Visit /)).toHaveLength(1);
+  });
+
   it("highlights the 24/7 telehealth stat", () => {
     render(<HeroWhySlide />);
     expect(screen.getByText("80%").tagName).toBe("STRONG");
@@ -89,5 +105,6 @@ describe("HeroWhySlide", () => {
         "Terapia del habla y ocupacional para niños desde bebés hasta los 10 años, en LA Intensive Pediatric Therapy."
       )
     ).toBeInTheDocument();
+    expect(screen.getByText("Visitar LAIPT")).toBeInTheDocument();
   });
 });
