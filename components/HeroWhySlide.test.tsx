@@ -59,7 +59,11 @@ describe("HeroWhySlide", () => {
   it("names the IPA and the therapy centre from the network data", () => {
     render(<HeroWhySlide />);
     expect(screen.getByText(/Serendib Healthways gives HMO families our whole network/)).toBeInTheDocument();
-    expect(screen.getByText(/special needs at LA Intensive Pediatric Therapy\./)).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Speech and occupational therapy for kids from infancy to age 10, at LA Intensive Pediatric Therapy."
+      )
+    ).toBeInTheDocument();
   });
 
   it("highlights the 24/7 telehealth stat", () => {
@@ -80,5 +84,10 @@ describe("HeroWhySlide", () => {
     expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent("Cada niño. Cada plan.");
     expect(screen.getByText("Orgulloso socio pediátrico Tier 1 de USC")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Aceptamos todos los seguros principales" })).toBeInTheDocument();
+    expect(
+      screen.getByText(
+        "Terapia del habla y ocupacional para niños desde bebés hasta los 10 años, en LA Intensive Pediatric Therapy."
+      )
+    ).toBeInTheDocument();
   });
 });
