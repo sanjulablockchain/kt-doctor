@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 
 type AnimatedCounterProps = {
   value: string;
@@ -30,23 +30,34 @@ function parseValue(value: string): ParsedValue | null {
 
 const STEPS = 30;
 
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
+
+function subscribeReducedMotion(onChange: () => void) {
+  const mql = window.matchMedia?.(REDUCED_MOTION_QUERY);
+  mql?.addEventListener?.("change", onChange);
+  return () => mql?.removeEventListener?.("change", onChange);
+}
+
+const getReducedMotion = () => window.matchMedia?.(REDUCED_MOTION_QUERY).matches ?? false;
+
+// The server can't know the setting. Reporting false there means the server
+// HTML and the hydration render agree (both show 0), and React then
+// re-renders with the real value. lib/usePrefersReducedMotion reads it during
+// the first client render instead, which would put a different number in
+// the hydration render than in the server HTML.
+const getServerReducedMotion = () => false;
+
 export function AnimatedCounter({ value, durationMs = 1200 }: AnimatedCounterProps) {
   const parsed = useMemo(() => parseValue(value), [value]);
   const [display, setDisplay] = useState(0);
+  const reducedMotion = useSyncExternalStore(subscribeReducedMotion, getReducedMotion, getServerReducedMotion);
   const hasAnimated = useRef(false);
   const spanRef = useRef<HTMLSpanElement>(null);
 
   useEffect(() => {
-    if (!parsed) return;
-
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-
-    if (prefersReducedMotion) {
-      setDisplay(parsed.target);
-      return;
-    }
+    // Under reduced motion the final number is rendered directly (below), so
+    // there is nothing to animate and no state to set.
+    if (!parsed || reducedMotion) return;
 
     function animate() {
       if (hasAnimated.current || !parsed) return;
@@ -80,7 +91,7 @@ export function AnimatedCounter({ value, durationMs = 1200 }: AnimatedCounterPro
     );
     observer.observe(node);
     return () => observer.disconnect();
-  }, [parsed, durationMs]);
+  }, [parsed, durationMs, reducedMotion]);
 
   if (!parsed) {
     return <span>{value}</span>;
@@ -89,7 +100,7 @@ export function AnimatedCounter({ value, durationMs = 1200 }: AnimatedCounterPro
   return (
     <span ref={spanRef}>
       {parsed.prefix}
-      {display}
+      {reducedMotion ? parsed.target : display}
       {parsed.suffix}
     </span>
   );

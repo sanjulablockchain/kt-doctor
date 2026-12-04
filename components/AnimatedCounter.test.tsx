@@ -60,4 +60,47 @@ describe("AnimatedCounter", () => {
 
     window.matchMedia = original;
   });
+
+  describe("with a controllable reduced-motion setting", () => {
+    const original = window.matchMedia;
+    let reduced = false;
+    const listeners = new Set<() => void>();
+
+    beforeEach(() => {
+      reduced = false;
+      listeners.clear();
+      window.matchMedia = ((query: string) => ({
+        get matches() {
+          return query === "(prefers-reduced-motion: reduce)" && reduced;
+        },
+        media: query,
+        addEventListener: (_: string, cb: () => void) => listeners.add(cb),
+        removeEventListener: (_: string, cb: () => void) => listeners.delete(cb),
+      })) as unknown as typeof window.matchMedia;
+    });
+
+    afterEach(() => {
+      window.matchMedia = original;
+    });
+
+    it("jumps to the final value when reduced motion is turned on while the page is open", () => {
+      // jsdom has no IntersectionObserver, so the count starts on mount.
+      render(<AnimatedCounter value="96" />);
+      expect(screen.getByText("0")).toBeInTheDocument();
+
+      act(() => {
+        reduced = true;
+        listeners.forEach((cb) => cb());
+      });
+      expect(screen.getByText("96")).toBeInTheDocument();
+    });
+
+    it("renders 0 on the server even under reduced motion, so hydration matches", async () => {
+      reduced = true;
+      const { renderToString } = await import("react-dom/server");
+      // Drop React's text-node separator comments to compare the visible text.
+      const html = renderToString(<AnimatedCounter value="18+" />).replace(/<!--.*?-->/g, "");
+      expect(html).toBe("<span>0+</span>");
+    });
+  });
 });
