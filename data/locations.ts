@@ -222,7 +222,9 @@ export const locations: Location[] = [
   },
   {
     id: "newhall",
-    name: "Newhall",
+    // Displayed as "Santa Clarita" as requested (2026-12-04); the id stays
+    // "newhall" so the /locations/newhall URL and data references keep working.
+    name: "Santa Clarita",
     // Newly acquired office, added 2026-12-03 at Mr. Sunil's request. The
     // request gave ZIP 91322, but that is the practice's P.O. Box ZIP; the
     // street address is 91321 per the NPI registry (location address of NPI

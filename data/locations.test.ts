@@ -9,6 +9,8 @@ describe("locations data", () => {
   it("includes the newly acquired Newhall (Santa Clarita) office, added 2026-12-03", () => {
     const newhall = locations.find((l) => l.id === "newhall");
     expect(newhall).toBeDefined();
+    // Shown to visitors as "Santa Clarita"; the id stays "newhall" for stable URLs.
+    expect(newhall?.name).toBe("Santa Clarita");
     // Street ZIP is 91321. 91322, as given in the request, is the P.O. Box ZIP.
     expect(newhall?.address).toBe("22621 Lyons Ave, Newhall, CA 91321");
     expect(newhall?.lat).toBeCloseTo(34.3812, 3);
