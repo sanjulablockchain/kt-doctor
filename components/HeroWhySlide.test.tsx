@@ -82,6 +82,11 @@ describe("HeroWhySlide", () => {
     expect(screen.getAllByText(/^Visit /)).toHaveLength(1);
   });
 
+  it("sizes every row of the 2x2 reason grid to the tallest tile", () => {
+    render(<HeroWhySlide />);
+    expect(screen.getAllByRole("list")[0]).toHaveClass("sm:grid-cols-2", "sm:auto-rows-fr");
+  });
+
   it("highlights the 24/7 telehealth stat", () => {
     render(<HeroWhySlide />);
     expect(screen.getByText("80%").tagName).toBe("STRONG");

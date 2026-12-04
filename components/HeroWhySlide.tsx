@@ -135,7 +135,11 @@ export function HeroWhySlide() {
         </div>
       </div>
 
-      <ul className="grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+      {/* `auto-rows-fr`: in the 2x2 grid every row takes the tallest tile's
+          height, so all four tiles match instead of each row fitting its
+          own content. The phone's single column keeps natural heights, so
+          short tiles don't carry empty space down a long stack. */}
+      <ul className="grid grid-cols-1 gap-3.5 sm:auto-rows-fr sm:grid-cols-2">
         <ReasonTile
           href="/insurance"
           title={t("whyInsuranceTitle")}
