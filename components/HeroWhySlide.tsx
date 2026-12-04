@@ -5,6 +5,7 @@ import type { ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { networkBrands } from "@/data/network";
+import { brandHref } from "@/data/referralLinks";
 import { BookAppointmentButton } from "@/components/BookAppointmentButton";
 import { ArrowIcon, focusRing } from "@/components/heroShared";
 import { withBasePath } from "@/lib/basePath";
@@ -162,7 +163,7 @@ export function HeroWhySlide() {
           }
         />
         <ReasonTile
-          href={laipt.externalUrl}
+          href={brandHref(laipt, "heroCard")}
           external
           newTabNote={newTabNote}
           title={t("whyTherapyTitle")}

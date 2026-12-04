@@ -39,7 +39,7 @@ describe("HeroWhySlide", () => {
     );
     expect(screen.getByRole("link", { name: "No kid left out (opens in a new tab)" })).toHaveAttribute(
       "href",
-      "https://www.laipt.org"
+      "https://www.laipt.org/?utm_source=ktdoctor&utm_medium=referral&utm_campaign=hero_card"
     );
     expect(screen.getByRole("link", { name: "Telehealth, day or night" })).toHaveAttribute(
       "href",

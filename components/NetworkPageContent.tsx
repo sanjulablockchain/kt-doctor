@@ -37,7 +37,7 @@ export function NetworkPageContent() {
                 }`}
               >
                 {brandsInCategory.map((brand) => (
-                  <NetworkCard key={brand.id} brand={brand} />
+                  <NetworkCard key={brand.id} brand={brand} placement="networkPage" />
                 ))}
               </div>
             </section>
